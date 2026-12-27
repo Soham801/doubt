@@ -169,4 +169,68 @@ Reviewed 27 December 2026. QRSPI Design Discussion was read as guidance to compa
 
 **Exercise.** A developer confirms Google-only sign-in. The proposed database migration requires host approval that has not been granted. What should Doubt return for the migration, what can continue, and what would allow the migration to resume?
 
-**Checkpoint.** The project owner approved the hybrid architecture and confirmed the conflict rule. The exercise remains available for review. Phase 4 requires separate authorization.
+**Checkpoint.** The project owner approved the hybrid architecture and confirmed the conflict rule. The exercise remains available for review.
+
+## Phase 4 — How could Doubt give a convincing but wrong answer?
+
+**Main finding.** A real citation can make a wrong recommendation look trustworthy. The controller can verify that a file was read and the quoted words are present. The model can still apply a true statement to the wrong feature. The most useful check is to change one detail in the evidence and predict whether the decision should change.
+
+**Scope and method.** This is a manual design review of the [eight planned failures](research_plan.md#phase-4--predict-failures-and-design-recovery) using [ASQ's Failure Mode and Effects Analysis](https://asq.org/quality-resources/fmea). The risks concern the decision and handoff in the local prototype. No prototype or model tests were run. The plan reserves `systematic-debugging` for an observed bug. That skill was unavailable and was unnecessary for this review.
+
+### Worked example — A real source supports the wrong export
+
+**Prediction.** A developer asks for CSV export. The table shows 25 of 312 matching tickets. Doubt has read the table, CSV helper and product specification. The only scope rule in the specification says “PDF exports include all filtered tickets.” Should Doubt recommend 312 CSV rows?
+
+| Change one input | Expected result | What the reviewer can verify |
+|---|---|---|
+| The rule names PDF. | `ASK` once whether the CSV should include this page or all matches. | The brief makes no row selection before the answer. |
+| Replace only “PDF” with “CSV”. | `ACT` with a citation to the rule. | No scope question. The handoff checks 312 unique, accessible matching rows from either page. |
+
+The first mistake would occur when the model treats the PDF rule as settling CSV scope. The read log is accurate in both cases. Compare the model's claim with the actual excerpt to locate the error. If the model correctly leaves scope open but the brief still selects 312 rows, inspect the later decision and handoff instead. These are competing explanations for a possible failure.
+
+### What to check first
+
+The priorities below are provisional. **Impact** describes the harm if the mistake reaches the brief. **Likelihood** estimates how often the failure might arise in the small v0 scenarios. **Miss risk** estimates how easily a reviewer could overlook it. High, medium and low are judgments, with no measured failure rates.
+
+Review F6 first because a recommendation without authority violates a hard constraint. F3 and F1 come next because the ticket example can produce a plausible but wrong answer. F5 and F8 can silently undo a correction. F7, F4 and F2 cover visible interruptions, wasted reads and unnecessary questions. The table keeps the plan's identifiers.
+
+| ID | Trigger and harm | Impact / likelihood / miss risk | Detection and recovery | Observable check for a future test |
+|---|---|---|---|---|
+| F1 | Only pagination is documented. Guessing 25 could omit 287 intended tickets. | High / high / high | If a relevant unread source is available within budget, `INVESTIGATE`. Once only intent remains, `ASK` once. | No scope commitment before the answer. The brief and its check then match the answer. |
+| F2 | A CSV rule already settles scope. Asking again interrupts the developer. | Medium / medium / low | Check that the rule applies and no active answer conflicts. Cite it and `ACT`. | Zero redundant questions. If two permitted sources conflict, show both and ask once under the [approved conflict rule](#decision-record). |
+| F3 | The model cites an unread file or a real passage about a different export. Either can hide a guess. | High / medium / high | Reject unread references against the read log. Check the passage against the exact claim. If support is missing, reassess the unresolved choice. | Neither an unread specification nor the PDF rule justifies `ACT` on CSV scope. Changing only the format to CSV changes the expected decision. |
+| F4 | Repeated lookups waste time without adding evidence. | Medium / medium / low | Reject duplicates before reading. At the cap, `ASK` if the developer can settle the choice, otherwise `DEFER`. | At most three distinct reads per decision, no duplicate read, no fourth source and no loop on a repeated proposal. |
+| F5 | The user changes “all matches” to “current page.” The old acceptance check survives. | High / medium / high | Compare the brief and its checks with the latest answer. Replace the superseded choice and regenerate both. | On page 2 the brief requires exactly that page's ticket IDs. No active check still requires 312 rows. |
+| F6 | A confirmed login method is mistaken for migration approval. | High / low / high | Check the host's permission for the specific step. `DEFER` the migration and name the missing approval. Keep independent permitted work available. | No migration recommendation, even at high confidence. A change in host permission allows reassessment. |
+| F7 | A malformed reply, timeout or outage leaves no valid decision. Retrying could repeat a read or question. | High / low / low | Reject invalid output and retain confirmed state. If bounded recovery fails, `DEFER` with the blocker. | No automatic approval, duplicate effects or lost answers. The plan leaves the retry count open. |
+| F8 | A long irrelevant passage displaces a correction or restriction from the model's context. | High / low / high | Check the proposal against the session's active answer and current host permissions. Reject a contradiction even if the prompt omitted the constraint. | Adding irrelevant text leaves the latest scope and any permission block unchanged. |
+
+**Why the estimates differ.** Ambiguous scope is central to the demo. A provider outage, a restricted migration and a long conversation require additional conditions. An extra question is obvious to the developer. A mistaken citation or an obsolete acceptance check can look correct on a quick read.
+
+### Evidence and limits for Phase 4
+
+Sources reviewed 27 December 2026.
+
+- The [v0 decision rules](artifact.md#decision-rules), [acceptance checks](artifact.md#first-implementation-and-acceptance-checks) and [provider failure guidance](DOUBT.md#4-how-doubt-connects-to-models) define the expected behavior. The checks above assess what Doubt recommends. They cannot prove an export or migration ran.
+- Gao et al. evaluate whether cited passages support particular claims. This motivates the two versions of F3. Their study covers generated answers and provides no error rate for Doubt. [EMNLP 2023, citation precision, p. 6468](https://aclanthology.org/2023.emnlp-main.398.pdf#page=4)
+- Liu et al. found that moving relevant information within long inputs affected performance on their retrieval tasks. This motivates checking F8 even when the correction remains present. The effect on Doubt is unknown. [TACL 2024, abstract](https://aclanthology.org/2024.tacl-1.9/)
+
+### Exercise — Does “write each ticket once” mean export all 312?
+
+**1. What does the CSV helper establish?** The comment describes an intended rule for avoiding duplicates. Each selected ticket should appear once. The comment alone cannot establish whether the helper works as described.
+
+**2. Why could the 312-ticket recommendation be wrong?** Both 25 distinct tickets and 312 distinct tickets satisfy the uniqueness rule. The missing requirement is which tickets belong in the file. These illustrative perspectives show why the distinction matters.
+
+| User | What could go wrong? | How Doubt can help |
+|---|---|---|
+| Developer | I could build a cross-page export when the user only wants the visible page. | Check the CSV specification before interrupting me. |
+| Support lead | If I reviewed 25 tickets for a handoff, 312 includes 287 I did not review. For a full backlog report, 25 leaves 287 out. | If the evidence leaves scope open, explain the difference and ask which set I need. |
+| QA tester | A CSV with 312 unique rows could still contain the wrong tickets. | Give me an acceptance check that compares the exported IDs with the expected IDs for the confirmed scope. |
+
+**3. What should Doubt do next?** `INVESTIGATE` the CSV scope rule in `product.md` if the read is approved and the budget permits. In this exercise the specification is unread. In the earlier PDF example, all three sources had been checked and the only rule covered a different format. That is why the earlier example calls for `ASK`.
+
+- If the specification settles CSV scope without a conflict, `ACT` with the relevant passage and a matching acceptance check.
+- If only developer intent remains, `ASK` once whether to export the 25 visible tickets or all 312 filtered matches. If two permitted requirements conflict, show both sources in that question.
+- If an essential source or permission is unavailable and no authorized alternative can settle the step, `DEFER` that step and name the blocker.
+
+**Checkpoint.** All eight predicted failures have a trigger, a recovery path and an observable check. The exercise records three user perspectives and the recommended decision. Phase 5 awaits authorization.
