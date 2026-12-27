@@ -87,4 +87,86 @@ The CSV example illustrates the source paths. The upstream tests use their own s
 
 **Exercise.** The model asks for `product.md` three times and receives the same page-size rule each time. Which component stops each framework's loop if requests continue? How many distinct sources has Doubt seen, and what should happen if only the developer can settle the scope?
 
-**Checkpoint.** Phase 2 source comparison and issue check recorded. Resume with the exercise. Phase 3 design discussion awaits authorization.
+**Checkpoint.** Phase 2 verified on 27 December 2026. All 26 cited code and test ranges were checked against the 15 files at the two revisions above. The comparison covers both outcomes, approvals, state, retries and stopping conditions. The exercise remains available for review.
+
+## Phase 3 — Which decisions belong to the model, Python and the host?
+
+**Approved architecture.** The project owner approved the hybrid approach described in [DOUBT.md](DOUBT.md#4-how-doubt-connects-to-models). One model interprets the request and evidence. A local Python controller checks the proposal against the session record and known constraints. The host enforces access and approval. In v0, `ACT` produces a recommendation or a copyable brief. It never edits the repository.
+
+**Why this matters.** Phase 2 showed that a successful read can leave the question unanswered. Python can verify that Doubt read a file and that the cited words occur in it. Judging whether those words settle export scope requires interpretation. That judgment can still be wrong.
+
+### Three options for the same CSV request
+
+All three options keep host permissions in force. Cost and reliability are predictions for the weekend prototype. We have no measurements yet.
+
+| Question | Model with strong instructions | Python rules only | Model proposes, Python checks |
+|---|---|---|---|
+| What can go wrong? | The model may cite an unread specification. | A rule may miss a new way to describe export scope. | A real excerpt about pagination may be mistaken for an export rule. |
+| How visible is the failure? | A reviewer compares the answer with the tool history. | A rule trace shows which condition fired. Missed meanings can stay hidden. | The controller can flag an unread source. The developer can inspect the excerpt and reasoning for relevance. |
+| What drives cost? | Model calls and context length. | Local checks with no inference calls. | Model calls for interpretation plus local checks. A known approval blocker needs no model call. |
+| How do we test it? | Repeat fixed examples and compare answers with independently defined outcomes. | Test each transition with fixed inputs and try unfamiliar wording. | Test checks offline with scripted proposals, then separately test interpretation with one provider. |
+| What needs maintenance? | Instructions and examples. | Rules for each recognized phrasing and exception. | One decision interface, the rules and one provider adapter. |
+| What do we learn? | How far clear instructions alone get us. | Which decisions follow directly from recorded facts. | Whether explicit checks prevent wrong recommendations without adding unnecessary questions. |
+
+### Who owns each check?
+
+| Owner | Responsibility |
+|---|---|
+| Model | Identify plausible meanings, explain which outcome changes, point to supporting passages and suggest one useful question when needed. |
+| Python controller | Validate required fields, check citations against actual reads, enforce the three-distinct-read limit per decision, suppress repeats and retain the latest answer. Reject unsupported proposals. Never treat a missing model response as approval. |
+| Developer | Resolve outstanding intent and correct earlier choices. A correction replaces the previous choice and changes the affected acceptance check. |
+| Host, including the local CLI in v0 | Enforce the file allowlist, perform permitted reads, record the returned evidence and present questions. Any execution beyond the brief belongs to the developer or host agent. |
+
+**Proposed interface.** The CLI supplies one proposed step, the goal, current task record and known permissions. The controller returns one decision with a reason and supporting references, plus a source to inspect, a question, a recommendation or a blocker. Scripted responses and one real provider can supply proposals through the same interface. [Project decision contract](DOUBT.md#the-decision-contract)
+
+### How one decision changes
+
+```mermaid
+flowchart TD
+    S[Assess one proposed step] --> B{Required permission or prerequisite missing with no permitted alternative?}
+    B -->|Yes| D[DEFER the affected step and name the blocker]
+    D -->|Blocker resolved| S
+    B -->|No| R{Material choices resolved?}
+    R -->|Yes| A[ACT - recommend the step or return the brief]
+    R -->|No| I{Useful approved unread source and budget left?}
+    I -->|Yes| V[INVESTIGATE - record one read]
+    V --> S
+    I -->|No| U{Can the developer settle a new or changed choice?}
+    U -->|Yes| Q[ASK once and wait]
+    Q -->|Record answer| S
+    U -->|No| D
+    A -->|Developer corrects the requirement| S
+```
+
+### Decision record
+
+**1. How to divide the work**
+
+- **Decision approved by the project owner.** Use one model to interpret language and Python to enforce verifiable rules. This lets the controller reject an unread citation or a duplicate lookup independently of the model's judgment. Keep the v0 session in memory.
+- **Alternatives.** The instruction-only version provides the baseline. The rules-only version isolates what can be enforced without interpreting prose.
+- **Evidence.** The [v0 decision rules](artifact.md#decision-rules) require bounded reads and preserved corrections. Phase 2 distinguishes a successful call from a resolved requirement. Neither establishes that the hybrid will outperform a strong baseline.
+- **Revisit when** a controlled comparison shows the extra checks add cost or questions without preventing consequential errors.
+
+**2. What to do when the request conflicts with the specification**
+
+- **Decision confirmed by the project owner, 27 December 2026.** If both choices are permitted, show both sources and ask once which to follow. Record the answer for this task. Reuse it while the evidence and intent remain unchanged.
+- **Alternatives.** Silently choosing either source hides the conflict. Waiting for a specification edit delays a choice the developer can settle.
+- **Evidence.** The [project rules](artifact.md#decision-rules) require surfacing meaningful conflicts. The owner selected how to resolve this case during Phase 3.
+- **Revisit when** the developer corrects the answer, the applicable requirement changes or the host changes what is permitted.
+
+**Worked example.** The developer requests “current page only.” The applicable product specification says “all filtered tickets.” Both scopes are permitted.
+
+> Your request says to export the 25 tickets on this page. The export rule in `product.md` says to include all 312 filtered tickets. Which should this change follow?
+
+If the developer chooses the page, verify the exported IDs match that page. If they choose all matches, verify 312 unique, accessible, matching rows from either page. The answer resolves scope only. A separate permission requirement still applies.
+
+### Design references and limits
+
+Reviewed 27 December 2026. QRSPI Design Discussion was read as guidance to compare alternatives. Codebase Design was used to review the proposed interface. The sources below support the design reasoning and provide no measured results for Doubt.
+
+- Anthropic's [Building effective agents](https://www.anthropic.com/research/building-effective-agents), particularly the sections on when to use agents and on stopping conditions, supports starting small and checking results before adding complexity.
+- HumanLayer's [Factor 4](https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-04-tools-are-structured-outputs.md) separates structured model output from execution. [Factor 8](https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-08-own-your-control-flow.md) illustrates pausing for human approval before a tool runs.
+
+**Exercise.** A developer confirms Google-only sign-in. The proposed database migration requires host approval that has not been granted. What should Doubt return for the migration, what can continue, and what would allow the migration to resume?
+
+**Checkpoint.** The project owner approved the hybrid architecture and confirmed the conflict rule. The exercise remains available for review. Phase 4 requires separate authorization.
