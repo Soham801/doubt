@@ -234,3 +234,81 @@ Sources reviewed 27 December 2026.
 - If an essential source or permission is unavailable and no authorized alternative can settle the step, `DEFER` that step and name the blocker.
 
 **Checkpoint.** All eight predicted failures have a trigger, a recovery path and an observable check. The exercise records three user perspectives and the recommended decision. Phase 5 awaits authorization.
+
+## Phase 5 — What does a correct decision cost?
+
+**Status.** The project owner authorized Phase 5 and approved this measurement plan. No model calls, benchmarks or profiling runs were performed. We do not yet know which part of Doubt costs the most or whether shorter excerpts will help.
+
+**Main question.** Can Doubt send less evidence to the model while preserving the right decision, the developer's time and the accuracy of the handoff? Measure the whole task, including failed attempts and follow-up calls.
+
+### First comparison
+
+| Version | Evidence sent to the model | What to check |
+|---|---|---|
+| Baseline | Full text of the small, synthetic files Doubt has actually read and is allowed to share. | Does the approved hybrid approach produce the expected decision and acceptance check with the relevant evidence available? |
+| Proposed change | Shorter excerpts from those same reads, with source references. | Does the task still succeed with fewer total input tokens, including any extra calls? |
+
+Change only the amount of evidence shown. Keep the task, fixture revision, model, settings, prompt instructions, permissions, three-read limit and scripted developer answers fixed. Repeat matched cases and report cold starts separately from warmed-up runs. Keep the expected answers outside the model's input. Use synthetic data and redact sensitive content from the record.
+
+### Worked example — The missing exception
+
+Suppose a synthetic product specification contains two consecutive sentences.
+
+> Exports include all filtered results.
+>
+> Exception: the support-ticket CSV includes only the current page.
+
+**Prediction.** The full passage supports `ACT` on current-page scope. On page 2, the brief should require the 25 visible ticket IDs. An excerpt ending after the first sentence may lead to a plausible but wrong recommendation for all 312 matches. Even if that version uses fewer tokens, reject it if it loses the exception. This case tests the relevance and context risks identified in F3 and F8.
+
+### One measurement record per task
+
+Start when the developer submits the request. Follow any question through the answer and revised handoff, or stop at a justified blocker. Keep the following information together.
+
+| Developer concern | Record for each task |
+|---|---|
+| Can we reproduce the comparison? | Task ID, fixture and revision, model and settings, prompt version, evidence version, permission state and cold or warm start. |
+| Did Doubt reach the right outcome? | Expected and actual decision sequence, supporting source IDs, final brief and acceptance check or blocker, outcome and applicable Phase 4 failure IDs. |
+| Did it waste effort? | Tool calls, distinct reads, duplicate attempts, necessary and redundant questions, model calls and retries with their causes. |
+| Where did time go? | End-to-end elapsed time, model time, tool time, local processing time and time waiting for the developer. Measure elapsed time directly so overlapping work counts only once. Report local runtime and peak memory separately. |
+| What did we pay for? | Input and output tokens per attempt, repeated evidence, peak request size and total spend when known. Include failed attempts and any extra work needed to shorten or recover evidence. |
+
+**Success depends on the task.** A required `DEFER` succeeds when it names the correct blocker and how to resume. An unnecessary deferral fails. For a request that requires clarification, asking the right question is only part of success. The final brief and acceptance check must reflect the answer.
+
+### Cost per successful task
+
+Divide total spend across all attempts, including failed tasks and retries, by the number of successful tasks. Report the success count and total task count alongside the ratio. With no successes, report N/A. If prices are unknown, report token counts and leave monetary cost unknown.
+
+**Illustration only.** These invented units demonstrate the arithmetic for the same ten tasks. They are neither API prices nor measured results.
+
+| Version | Total spend | Successful tasks | Cost per success |
+|---|---:|---:|---:|
+| Full evidence | 100 units | 10 of 10 | 10 units |
+| Short excerpts | 80 units | 5 of 10 | 16 units |
+
+In this example, total spend falls by 20% while cost per success rises by 60%. The lower bill buys only half as many correct outcomes.
+
+### When to reject the change
+
+Reject an optimization that loses a governing exception or correction, accepts unsupported evidence, exceeds three distinct reads per decision or recommends a blocked action. Compare unnecessary questions and completion alongside speed and spend. Agree on quality, latency and cost limits before testing. Accept a change only if it preserves mandatory checks and meets those limits. Record any trade-off. No numerical targets have been agreed yet.
+
+### Evidence and limits for Phase 5
+
+Reviewed 27 December 2026. Both skills were installed and verified against their upstream revisions.
+
+- [Context optimization](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/0129d834c3f03effb7567ab54560ab67c5aa4048/skills/context-optimization/SKILL.md), read as guidance, describes how to compare matched tasks, count retries and check whether narrowing evidence hides an exception.
+- [Python performance optimization](https://github.com/wshobson/agents/blob/6bd882757248cbe78282d8625b61fec169bf3045/plugins/python-development/skills/python-performance-optimization/SKILL.md) remains unused until a running prototype gives us reason to investigate local processing time.
+- Lindenbauer et al. found that hiding older tool observations reduced costs in their SWE-agent experiments. They studied a different strategy and benchmark, so their results do not predict savings for Doubt. [The Complexity Trap, abstract](https://arxiv.org/abs/2508.21433)
+- The [Phase 5 plan](research_plan.md#phase-5--plan-performance-and-cost-measurements) defines the comparison. The [v0 decision rules](artifact.md#decision-rules) and [acceptance checks](artifact.md#first-implementation-and-acceptance-checks) define what must remain correct.
+
+**Exercise.** A lower-priced model needs two retries. Another finishes on its first attempt. Which numbers would you compare before deciding which one costs less per successful task?
+
+**Answer.** Compare the cost of reaching the same correct outcome. Suppose both models eventually produce a correct CSV export brief. These prices are illustrative and assume each attempt for a given model costs the same.
+
+| Model | Cost per attempt | Attempts | Cost for one correct brief |
+|---|---:|---|---:|
+| A | ₹2 | 3 (first attempt plus two retries) | ₹6 |
+| B | ₹5 | 1 (first attempt succeeds) | ₹5 |
+
+Model B saves ₹1 on this task. With just one retry, Model A would cost ₹4 and save ₹1 instead. For a real comparison, sum the actual input and output charges for every attempt across the same tasks, including failures. Divide each model's total by its number of correct outcomes, applying the same evidence and permission checks to both.
+
+**Checkpoint.** The measurement plan, rejection criteria and worked exercise are documented. Actual costs and performance remain unmeasured. Phase 6 awaits authorization.
