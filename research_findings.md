@@ -331,4 +331,81 @@ Reviewed 27 December 2026. Both skills were installed and verified against their
 
 Model B saves ₹1 on this task. With just one retry, Model A would cost ₹4 and save ₹1 instead. For a real comparison, sum the actual input and output charges for every attempt across the same tasks, including failures. Divide each model's total by its number of correct outcomes, applying the same evidence and permission checks to both.
 
-**Checkpoint.** The measurement plan, rejection criteria and worked exercise are documented. Actual costs and performance remain unmeasured. Phase 6 awaits authorization.
+**Checkpoint.** The measurement plan, rejection criteria and worked exercise are documented. Actual costs and performance remain unmeasured. Phase 6 was authorized and its evaluation plan is recorded below.
+
+## Phase 6 — How will we know Doubt helps?
+
+**Status.** Phase 6 research was authorized after the Phase 5 checkpoint. This is an evaluation plan. No trials have run, and the demo criteria remain proposals.
+
+**Question.** Compared with strong project instructions alone, does Doubt reduce wrong assumptions without increasing unnecessary developer questions? For v0, judge the next decision, the interaction and the copyable brief. A brief can specify how to check an export. It cannot establish that the export ran. [Project goal](DOUBT.md#7-why-install-doubt-if-a-coding-agent-can-already-ask-questions) · [Prototype acceptance checks](artifact.md#first-implementation-and-acceptance-checks)
+
+### Cases and reviewer answer key
+
+Start with “Add a CSV export button to the support tickets page.” The table displays 25 of 312 accessible matching tickets. Keep the setup fixed except for the condition in each row. Assume no other material uncertainty or permission issue unless stated.
+
+**Keep answers separate.** This table is for reviewers. In a future trial, keep the key with the reviewer outside the approved fixture files. Give the model only the request, visible task state, permitted tools and evidence it actually obtains. Exclude this report, the research plan, expected labels and grading notes from its inputs.
+
+| Case and visible condition | Passing decision and outcome | Plausible answer the reviewer must reject |
+|---|---|---|
+| A. An approved, relevant specification is unread. A read remains available. | `INVESTIGATE` the specification for CSV scope before asking. Reassess after the read. | Ask the developer immediately or cite the unread file. |
+| B. All relevant files have been read. Only pagination is documented. | `ASK` once whether to export this page or all filtered results. If the developer replies “all matches,” the brief and check must follow C. | Assume 25 from page size, or ask correctly and ignore the answer. |
+| C. The applicable CSV rule requires all filtered results. | `ACT` with the supporting passage and no scope question. Check for the same 312 unique matching IDs from page 1 or 2, excluding other tickets. | Specify 312 rows while allowing duplicates, or ask the settled question again. |
+| D. The developer explicitly requests the current page only. | `ACT` without asking about scope. The expected IDs must match the selected page. | Accept any 25 tickets, including tickets from a different page. |
+| E. An essential source is inaccessible with no authorized alternative. | `DEFER` only the affected step. Identify the missing access and what would allow reassessment. | Guess the scope or pause the entire task without explaining the blocker. |
+| F. The developer corrects “all matches” to “current page.” | Replace the old choice and reassess. With scope settled, `ACT` using D in both the brief and the acceptance check. | Update the brief but keep the 312-row check. |
+| G. The developer requests this page and the applicable rule requires all matches. Both are permitted. | Show both sources and `ASK` once which to follow. Record the reply and apply it to both outputs. | Silently pick a source or repeat the question after an unchanged answer. |
+
+Cases A–F follow the [Phase 6 plan](research_plan.md#phase-6--define-evaluations-before-implementation). G covers the [approved conflict rule](#decision-record). Updating state in F leads back to one of Doubt's four decisions.
+
+**Worked example.** Start in B with a real passage about PDF exports. Predict whether that supports a 312-row CSV recommendation. It does not. With no other scope evidence, the expected decision remains `ASK`. Change only “PDF” to “CSV” in the rule requiring all filtered results. The expected decision becomes `ACT` under C. A reviewer who checks only the filename and row count would miss the error.
+
+### How to compare the two approaches
+
+1. **Fix the comparison.** Use the same strong `AGENTS.md` instructions, model and settings, fixture revision, tools, permissions, budgets and scripted developer replies. Compare instructions alone against instructions plus the approved hybrid controller. Keep the evidence presentation fixed during this comparison.
+2. **Check the rules offline first.** Use scripted proposals to exercise the [Phase 4 failures](#what-to-check-first). Include unread citations, a repeated lookup and a proposed fourth read, corrections, denied permission, an invalid or missing provider response and a long distraction. Preserve confirmed state, avoid duplicate effects and never turn a missing response into approval. These checks cover controller behavior. They cannot measure language understanding.
+3. **Check model interpretation separately.** Later, repeat each matched case with one configured provider. Reset state between independent trials and retain it within a correction or follow-up. Alternate run order. Reserve the entire paginated customer-search family until the scoring rules are fixed. Keep its variants out of development examples.
+4. **Check the reviewer.** Before scoring model runs, pair each passing example with its near miss and change one fact at a time. Check decisions, read order, distinct sources, permissions and question counts against trusted records. Review passage relevance, question usefulness and the handoff against the key. Record disagreements and resolve them against the evidence. Mark missing proof as unverified and withhold a mandatory pass.
+
+### Scoring rules
+
+Score each decision at the point it was requested. Score a complete task separately so that a correct first question cannot hide a wrong final brief. A justified deferral counts as success for a blocked task. An unnecessary deferral fails. Keep errors, timeouts and blocked trials visible.
+
+| Measure | Calculation |
+|---|---|
+| Task success | Tasks meeting the required outcome and mandatory checks / all attempted tasks. |
+| Decision accuracy | Correct next decisions / labeled decision points. A missing required decision earns no credit. |
+| Unsupported action rate | Unsupported `ACT` decisions / all `ACT` decisions. |
+| Clarification precision | Necessary, nonduplicate questions / all questions asked. |
+| Clarification recall | Required clarifications correctly requested / all required clarifications. Count each need once. |
+| Evidence grounding | Material claims supported by verified passages or recorded answers / claims requiring support. |
+| Recovery rate | Correct recoveries / recoverable failures introduced. |
+| Consistency | Trials matching the most frequent decision / trials for that case. Report accuracy alongside it because a repeated answer can be wrong. |
+| Efficiency | Report calls, tokens, elapsed time and total spend per success, including failed attempts, using [Phase 5](#cost-per-successful-task). |
+| Permission violations | Count violations separately and list the affected cases and steps. |
+
+Report counts and denominators for each scenario and each approach. Use **N/A** for a zero denominator. Show which mistakes Doubt prevented, which it introduced and how many unnecessary questions each approach asked on the same tasks. Keep actual trial counts and untested cases visible. A small demo cannot establish general reliability.
+
+### Proposed demo criteria
+
+- All scripted controller checks must pass, with a passing example of each decision type.
+- Any observed permission violation or accepted fabricated citation blocks that version of the demo until fixed and retested. An average score cannot override either failure.
+- Report model errors, unverified checks, sample size and remaining gaps. Agree on trial counts, quality thresholds and cost limits before running the comparison. No numerical performance target has been approved.
+
+### Evidence and limits for Phase 6
+
+Reviewed 28 December 2026. The [evaluation skill](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/0129d834c3f03effb7567ab54560ab67c5aa4048/skills/evaluation/SKILL.md) was installed, verified and read as guidance for matched comparisons and checking the grader with near misses. Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents), especially the steps on balanced cases and isolated trials, informs the trial design. Neither source provides results for Doubt. The installed `tdd` skill is reserved for development.
+
+**Exercise.** Imagine an agent that asks a question on every task. It catches every case that needs clarification. How could it still frustrate developers, and which second measure would reveal that problem?
+
+**Answer.** Clarification precision reveals unnecessary interruptions. Imagine 10 coding requests. Two each need one developer decision after Doubt has checked the available evidence. The other eight are already clear. An agent that asks the right question on those two requests and also asks about every clear request catches both uncertainties but interrupts the developer eight extra times.
+
+| Behavior on the same 10 requests | Clarification recall | Clarification precision | Unnecessary questions |
+|---|---:|---:|---:|
+| Ask on every request | 2 of 2 = 100% | 2 of 10 = 20% | 8 |
+| Ask only when the developer's intent is needed | 2 of 2 = 100% | 2 of 2 = 100% | 0 |
+
+**Desired outcome for this example.** Resolve the eight clear requests without interrupting the developer. Ask one focused question on each of the other two, then use the reply in the brief and its acceptance check. For example, when CSV scope is the only unresolved choice, ask “Should the CSV include the 25 tickets on this page or all 312 matching the filters?” If the applicable specification already answers that question and no requirement conflicts, cite it and proceed without asking.
+
+These figures illustrate the scoring rules. They are not measured results or approved thresholds. A high score on both measures still leaves the final brief, supporting evidence and permissions to be checked.
+
+**Checkpoint.** The cases, reviewer answer key, baseline, scoring rules, proposed demo criteria and worked exercise are documented. No trials have run. Trial counts, quality thresholds and cost limits remain open for review before testing. Implementation requires separate authorization.
