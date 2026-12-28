@@ -10,6 +10,26 @@ The [research plan](research_plan.md) guides the study. [artifact.md](artifact.m
 
 **Scope.** The weekend prototype recommends a next step or produces a brief for a developer using Codex. It runs locally in Python with one configurable provider. The focus is improving the reliability of the model's recommendations within that workflow. Model training and repository edits are outside v0. [Prototype scope](artifact.md#weekend-build) · [Development sequence](DOUBT.md#8-development-sequence)
 
+### Phase 1 glossary
+
+| Term | Meaning for Doubt |
+|---|---|
+| Agent | A system that selects and performs actions toward a goal. |
+| Proposed action | The specific next step Doubt is evaluating. |
+| Ambiguity | A requirement has more than one plausible interpretation. |
+| Material uncertainty | Missing information that could change what gets built, how it is checked or whether the step is allowed. |
+| Evidence | Information that supports or challenges a decision, such as a specification, an applicable test or a developer's answer. |
+| User intent | The outcome the developer wants. |
+| Information gain | How much a new observation or answer reduces uncertainty about the decision. |
+| Calibration | How closely reported confidence matches actual correctness across comparable, independently labeled decisions. |
+| Abstention | Withholding a recommendation to proceed when evidence or authority is insufficient. |
+| State | Information retained across steps of a task, including evidence, answers and corrections. |
+| Context | The information available when evaluating the current step. |
+| Permission | Authority to perform a particular operation, enforced by the host. |
+| Ground truth | The expected answer or behavior established independently of the model's prediction. |
+| Acceptance criteria | Observable conditions used to determine whether a requirement is satisfied. |
+| Investigation budget | The limit on evidence gathering for one decision. In v0, Doubt may read up to three distinct approved sources. |
+
 ### Evidence and limits
 
 | Primary evidence | Finding | What it cannot establish |
@@ -233,7 +253,7 @@ Sources reviewed 27 December 2026.
 - If only developer intent remains, `ASK` once whether to export the 25 visible tickets or all 312 filtered matches. If two permitted requirements conflict, show both sources in that question.
 - If an essential source or permission is unavailable and no authorized alternative can settle the step, `DEFER` that step and name the blocker.
 
-**Checkpoint.** All eight predicted failures have a trigger, a recovery path and an observable check. The exercise records three user perspectives and the recommended decision. Phase 5 awaits authorization.
+**Checkpoint.** All eight predicted failures have a trigger, a recovery path and an observable check. The exercise records three user perspectives and the recommended decision. Phase 5 documents the approved performance and cost measurement plan.
 
 ## Phase 5 — What does a correct decision cost?
 
